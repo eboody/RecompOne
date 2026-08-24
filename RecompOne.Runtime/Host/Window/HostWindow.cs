@@ -40,6 +40,13 @@ public static class HostWindow
 
     public static void RequestLayout() => _layoutPending = true;
 
+#if ANDROID
+    /// <summary>Native Android host callback for the physical controller menu chord.</summary>
+    public static Action? AndroidMenuRequested { get; set; }
+
+    internal static void RequestAndroidMenu() => AndroidMenuRequested?.Invoke();
+#endif
+
     static float _dpiScale = 1f;
 
     public static float DpiScale => _dpiScale;
@@ -483,6 +490,7 @@ public static class HostWindow
     }
 
     public static AspectRatioMode CurrentAspectRatio = AspectRatioMode.AutoDevice;
+    public static float PortraitTopFraction = 0.08f;
     public static volatile bool PendingGpuBackendReset = true;
 
     public static void RequestGpuReset()
@@ -568,7 +576,8 @@ public static class HostWindow
 
         var viewport = DisplayViewport.Calculate(
             screenW, screenH, content,
-            stretch: CurrentAspectRatio == AspectRatioMode.Stretch);
+            stretch: CurrentAspectRatio == AspectRatioMode.Stretch,
+            portraitTopFraction: PortraitTopFraction);
         int vx = viewport.X;
         int vy = viewport.Y;
         int vw = viewport.Width;

@@ -6,7 +6,8 @@ public readonly record struct DisplayViewport(int X, int Y, int Width, int Heigh
     public int Top { get; init; }
     public int Bottom => Top + Height;
 
-    public static DisplayViewport Calculate(int screenW, int screenH, float contentAspect, bool stretch)
+    public static DisplayViewport Calculate(int screenW, int screenH, float contentAspect,
+                                            bool stretch, float portraitTopFraction = 0.08f)
     {
         if (screenW <= 0 || screenH <= 0)
             return default;
@@ -29,7 +30,8 @@ public readonly record struct DisplayViewport(int X, int Y, int Width, int Heigh
             }
 
             vx = (screenW - vw) / 2;
-            top = (int)(screenH * 0.08f);
+            float requestedTop = Math.Clamp(portraitTopFraction, 0f, 1f);
+            top = Math.Clamp((int)(screenH * requestedTop), 0, screenH - vh);
             vy = screenH - top - vh; // OpenGL's origin is bottom-left.
         }
         else

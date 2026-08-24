@@ -34,6 +34,9 @@ internal static unsafe class InputManager
     const int RightStickDown = 109;
     static bool _topBarToggle;
     static bool _fullscreenToggle;
+#if ANDROID
+    static readonly AndroidMenuChord _androidMenuChord = new();
+#endif
 
     
     public static bool ConsumeTopBarToggle() { var v = _topBarToggle; _topBarToggle = false; return v; }
@@ -130,6 +133,13 @@ internal static unsafe class InputManager
         if (kb != null) s &= KeyState(kb, ConfigManager.Game.Keys);
 
         Controller.State = (ushort)(s & Controller.ConsumeExternalState());
+
+        // SDL owns ordinary Android gamepads, so their buttons never reach MainActivity's
+        // DispatchKeyEvent. Select+Start is a deliberate chord that crosses that boundary and
+        // opens the native menu. Hide the chord from the game while it is held.
+        if (_androidMenuChord.Update(Controller.State)) HostWindow.RequestAndroidMenu();
+        if (_androidMenuChord.IsHeld)
+            Controller.State |= Controller.Select | Controller.Start;
 
         // A real stick wins over the overlay's virtual one; when no pad is attached
         // leave the axes alone so the on-screen joystick keeps working.
