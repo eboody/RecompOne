@@ -566,47 +566,13 @@ public static class HostWindow
         // picture has to come from rendering wider (WidescreenPatch), not from scaling.
         float content = contentAspect > 0f ? contentAspect : 4f / 3f;
 
-        int vx, vy, vw, vh;
-        if (CurrentAspectRatio == AspectRatioMode.Stretch)
-        {
-            // The one mode that distorts on purpose.
-            vx = vy = 0;
-            vw = screenW;
-            vh = screenH;
-        }
-        else if (screenW < screenH)
-        {
-            // --- PORTRAIT ---
-            // Across the width, centred, but capped so the touch pad keeps its room below.
-            vw = screenW;
-            vh = (int)(vw / content);
-            int maxH = (int)(screenH * 0.55f);
-            if (vh > maxH)
-            {
-                vh = maxH;
-                vw = (int)(vh * content);
-            }
-            vx = (screenW - vw) / 2;
-            vy = (screenH - vh) / 2;
-        }
-        else
-        {
-            // --- LANDSCAPE ---
-            // Letterbox or pillarbox, never squash.
-            float screenRatio = (float)screenW / screenH;
-            if (screenRatio > content)
-            {
-                vh = screenH;
-                vw = (int)(vh * content);
-            }
-            else
-            {
-                vw = screenW;
-                vh = (int)(vw / content);
-            }
-            vx = (screenW - vw) / 2;
-            vy = (screenH - vh) / 2;
-        }
+        var viewport = DisplayViewport.Calculate(
+            screenW, screenH, content,
+            stretch: CurrentAspectRatio == AspectRatioMode.Stretch);
+        int vx = viewport.X;
+        int vy = viewport.Y;
+        int vw = viewport.Width;
+        int vh = viewport.Height;
 
         gl.BindFramebuffer(FramebufferTarget.Framebuffer, 0);
         gl.Viewport(0, 0, (uint)screenW, (uint)screenH);
